@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Auth::provider('plain-text', function ($app, array $config) {
+            return new class($app['hash'], $config['model']) extends \Illuminate\Auth\EloquentUserProvider {
+                public function validateCredentials($user, array $credentials)
+                {
+                    return $credentials['password'] === $user->getAuthPassword();
+                }
+            };
+        });
+    }
+}
